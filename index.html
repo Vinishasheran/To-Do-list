@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stylish To-Do List</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #141e30, #243b55);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      padding: 20px;
+    }
+    .todo-container {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+      border-radius: 25px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    h2 {
+      text-align: center;
+      font-weight: 700;
+      font-size: 2rem;
+      letter-spacing: 1.5px;
+      text-shadow: 0 0 10px #0ff;
+      user-select: none;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 1rem 1.2rem;
+      border-radius: 15px;
+      border: none;
+      font-size: 1.1rem;
+      outline: none;
+      background: rgba(255,255,255,0.15);
+      color: #e0f7fa;
+      box-shadow: inset 0 0 8px #0ff;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    input[type="text"]:focus {
+      background: rgba(255,255,255,0.25);
+      box-shadow: inset 0 0 12px #0ff;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 320px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #0ff transparent;
+    }
+    ul::-webkit-scrollbar {
+      width: 8px;
+    }
+    ul::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ul::-webkit-scrollbar-thumb {
+      background-color: #0ff;
+      border-radius: 10px;
+    }
+    li {
+      background: rgba(0,0,0,0.3);
+      border-radius: 15px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.7rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+      transition: background 0.3s ease, transform 0.2s ease;
+      cursor: pointer;
+      user-select: none;
+      opacity: 1;
+      animation: fadeIn 0.3s ease forwards;
+    }
+    li:hover {
+      background: rgba(0,0,0,0.5);
+      transform: scale(1.03);
+      box-shadow: 0 0 25px #0ff;
+    }
+    li.done {
+      text-decoration: line-through;
+      color: #7fffd4;
+      background: rgba(0,0,0,0.2);
+      box-shadow: 0 0 15px #7fffd4;
+      cursor: default;
+    }
+    li.done:hover {
+      transform: none;
+      box-shadow: 0 0 15px #7fffd4;
+      background: rgba(0,0,0,0.25);
+    }
+    .buttons {
+      display: flex;
+      gap: 0.6rem;
+    }
+    .buttons button {
+      background: linear-gradient(45deg, #00ffe7, #00b4d8);
+      border: none;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      font-size: 1.3rem;
+      color: #000;
+      cursor: pointer;
+      box-shadow: 0 0 8px #00ffe7;
+      transition: background 0.3s ease, transform 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .buttons button:hover {
+      background: linear-gradient(45deg, #00b4d8, #00ffe7);
+      transform: scale(1.15);
+      box-shadow: 0 0 15px #00ffe7;
+    }
+    .buttons button:active {
+      transform: scale(0.95);
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <div class="todo-container">
+    <h2>📝 My Stylish Tasks</h2>
+    <input type="text" id="taskInput" placeholder="Add a new task and press Enter..." autocomplete="off" />
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById('taskInput');
+    const taskList = document.getElementById('taskList');
+
+    function createTaskElement(text) {
+      const li = document.createElement('li');
+
+      const span = document.createElement('span');
+      span.textContent = text;
+
+      const btns = document.createElement('div');
+      btns.className = 'buttons';
+
+      // Done button
+      const doneBtn = document.createElement('button');
+      doneBtn.innerHTML = '✅';
+      doneBtn.title = "Mark as Done";
+      doneBtn.onclick = (e) => {
+        e.stopPropagation();
+        li.classList.toggle('done');
+      };
+
+      // Delete button
+      const delBtn = document.createElement('button');
+      delBtn.innerHTML = '🗑️';
+      delBtn.title = "Delete Task";
+      delBtn.onclick = (e) => {
+        e.stopPropagation();
+        li.style.animation = 'fadeOut 0.3s forwards';
+        setTimeout(() => li.remove(), 300);
+      };
+
+      btns.appendChild(doneBtn);
+      btns.appendChild(delBtn);
+
+      li.appendChild(span);
+      li.appendChild(btns);
+
+      // Clicking the task text toggles done
+      li.onclick = () => li.classList.toggle('done');
+
+      return li;
+    }
+
+    taskInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && taskInput.value.trim() !== '') {
+        const taskText = taskInput.value.trim();
+        const newTask = createTaskElement(taskText);
+        taskList.appendChild(newTask);
+        taskInput.value = '';
+        taskInput.focus();
+      }
+    });
+
+    // Optional fadeOut animation for deleting
+    const styleSheet = document.createElement("style");
+    styleSheet.innerText = `
+      @keyframes fadeOut {
+        from {opacity: 1; transform: translateX(0);}
+        to {opacity: 0; transform: translateX(50px);}
+      }
+    `;
+    document.head.appendChild(styleSheet);
+  </script>
+</body>
+</html>
